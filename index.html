@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://augustineiacopelli.github.io/appaday/icons/163.png">
+<meta name="apple-mobile-web-app-title" content="Rule of Life">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="https://augustineiacopelli.github.io/appaday/manifests/163.webmanifest">
+<script src="https://augustineiacopelli.github.io/appaday/save.js" defer></script>
+<title>Rule of Life Builder | AppADay 163</title>
+<meta name="description" content="Write a short Catholic rule of life across prayer, Scripture, the sacraments, service, and fasting, then keep it week by week with a Sunday review.">
+<meta name="theme-color" content="#1c1512">
+<style>
+:root{
+  --bg:#1c1512;--bar:#211915;--surface:#2a201b;--surface2:#352a22;--line:#4b3b30;
+  --text:#f3e9d8;--muted:#b9a791;--accent:#C8401A;--accent-hi:#e05a2e;--accent-soft:rgba(200,64,26,.16);
+  --gold:#d9a441;--slate:#7f6d5f;--ok:#9cbf7a;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.45;
+  background-image:radial-gradient(circle at 50% 0,rgba(200,64,26,.10),transparent 60%)}
+body.locked{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,pre:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2{font-family:var(--serif);font-weight:normal;font-size:21px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.mt{margin-top:22px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.num{flex-shrink:0;font-family:var(--serif);font-weight:bold;font-size:15px;background:var(--accent);color:#fff;border-radius:9px;padding:7px 8px;line-height:1}
+.brand-text{min-width:0}
+h1{font-family:var(--serif);font-weight:normal;font-size:18px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:block;font-size:11px;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}
+.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0;color:var(--text)}
+.icon-btn:disabled{opacity:.3;cursor:default}
+.icon-btn svg{width:20px;height:20px}
+.back{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:11px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-bottom:1px solid var(--line)}
+.tabs[hidden]{display:none}
+.tab{min-height:46px;border:0;background:transparent;color:var(--muted);font-size:15px;border-bottom:3px solid transparent}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:14px 10px 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin-bottom:12px}
+
+.intro{padding:6px 4px 14px}
+.intro h2{font-size:26px}
+.area-tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-hi);font-weight:600}
+.freq{color:var(--muted);font-weight:normal;letter-spacing:.04em;text-transform:none;font-size:12px;margin-left:6px}
+.prompt-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 8px}
+.prompt{font-family:var(--serif);font-size:17px}
+.count{font-size:12px;color:var(--muted);flex-shrink:0}
+.rule-input,textarea{width:100%;min-height:46px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+.rule-input::placeholder,textarea::placeholder{color:#7d6b5c}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;padding:0 6px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg.kept button[data-kept="mostly"][aria-pressed="true"]{background:var(--gold);color:#241a10}
+.seg.kept button[data-kept="no"][aria-pressed="true"]{background:var(--slate);color:#fff}
+.err{color:#ff9b7a;font-size:14px;margin:8px 0 0}
+.err[hidden]{display:none}
+
+.btn{min-height:46px;border-radius:12px;border:1px solid transparent;padding:0 18px;font-size:16px;font-weight:600}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hi)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn.danger{background:#7a2414;color:#fff;border-color:#a33a22}
+.btn.wide{width:100%;margin-top:4px}
+.btn.sm{min-height:44px;font-size:14px;padding:0 14px;font-weight:500}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.btn-row .btn{flex:1 1 140px}
+.link-btn{min-height:44px;background:none;border:0;color:var(--gold);text-decoration:underline;font-size:15px;padding:0 6px}
+
+.weeknav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:8px}
+.weeklabel{text-align:center}
+.wk-title{font-family:var(--serif);font-size:19px}
+.wk-range{font-size:13px;color:var(--muted)}
+.backwk{display:block;margin:-4px auto 8px}
+.banner{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px 12px 12px 4px;padding:12px 14px;margin-bottom:12px}
+.banner-k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-hi);font-weight:600}
+.banner-t{font-family:var(--serif);font-size:18px;margin:2px 0}
+.banner-s{font-size:12px;color:var(--muted)}
+.jump{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-bottom:12px;padding:0 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(217,164,65,.10);color:var(--text);font-size:15px;text-align:left}
+
+.jump svg{width:20px;height:20px;flex-shrink:0}
+.crow-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hits{font-size:14px;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}
+.crow.met .hits{color:var(--ok)}
+.ctext{font-family:var(--serif);font-size:17px;margin:4px 0 10px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:3px}
+.day{height:46px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:14px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.day[aria-pressed="true"]::after{content:"\2713";font-size:12px}
+.day.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.day:disabled{opacity:.3;cursor:default}
+.tally{text-align:center;color:var(--muted);font-size:14px;margin:2px 0 14px}
+
+.review{border-color:var(--gold)}
+.note{color:var(--gold);font-size:14px}
+.q{font-family:var(--serif);font-size:17px;margin-top:14px}
+.lbl{display:block;font-family:var(--serif);font-size:17px;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.snap{list-style:none;padding:0;margin:8px 0 0}
+.snap li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.snap li:last-child{border-bottom:0}
+.snap .met{color:var(--ok)}
+.review .btn.wide{margin-top:14px}
+
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:clamp(120px,30vw,180px);margin-top:10px}
+.bcol{display:flex;flex-direction:column;min-width:0}
+.btrack{flex:1;position:relative;background:rgba(255,255,255,.03);border-radius:6px}
+.bar{position:absolute;left:0;right:0;bottom:0;border-radius:6px 6px 3px 3px}
+.blab{text-align:center;font-size:11px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.bmon{text-align:center;font-size:10px;color:var(--gold);min-height:14px;letter-spacing:.04em}
+.k-yes{background:var(--accent)}
+.k-mostly{background:var(--gold)}
+.k-no{background:var(--slate)}
+.k-none{background:repeating-linear-gradient(45deg,#5a4a3e 0 4px,#43362d 4px 8px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.share{font-family:var(--serif);font-size:17px;margin:14px 0 0}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rc-range{font-family:var(--serif);font-size:17px}
+.badge{flex-shrink:0;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:#fff}
+.badge.k-mostly{color:#241a10}
+.rcard p{font-size:15px;margin:10px 0 0}
+.rcard .btn{margin-top:12px}
+.empty{color:var(--muted);text-align:center;padding:10px}
+
+.export{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin:0 0 12px;max-height:55dvh;overflow:auto}
+
+.overlay{position:fixed;inset:0;background:rgba(10,6,4,.68);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.overlay[hidden]{display:none}
+.panel{position:relative;width:100%;max-width:640px;max-height:92dvh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.panel-head h2{margin:0}
+.panel .card{background:var(--surface2)}
+#sheet{z-index:60}
+#sheet .panel{max-width:460px}
+@media (min-width:700px){
+  .overlay{align-items:center;padding:20px}
+  .panel{border-radius:18px;border-bottom:1px solid var(--line)}
+  h1{font-size:20px}
+  main{padding:20px 16px 28px}
+  .card{padding:16px}
+}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px 12px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="num">163</span>
+    <div class="brand-text"><h1>Rule of Life Builder</h1><span class="sub">AppADay</span></div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" type="button" data-act="gear" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <a class="back" href="https://augustineiacopelli.github.io/appaday/">All apps</a>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Sections" hidden>
+  <button class="tab" type="button" role="tab" data-act="tab" data-tab="week" aria-selected="true">This Week</button>
+  <button class="tab" type="button" role="tab" data-act="tab" data-tab="archive" aria-selected="false">Archive</button>
+  <button class="tab" type="button" role="tab" data-act="tab" data-tab="export" aria-selected="false">Export</button>
+</nav>
+<main id="view" aria-live="polite"></main>
+<footer>
+  <div>AppADay 163, Rule of Life Builder. Your rule stays on this device.</div>
+  <a href="https://augustineiacopelli.github.io/appaday/">Back to the AppADay portfolio</a>
+</footer>
+
+<div class="overlay" id="modal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="panel-head"><h2 id="modalTitle">Settings</h2><button class="icon-btn" type="button" id="modalClose" data-act="close-modal" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="sheet" hidden>
+  <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetBody">
+    <h2 id="sheetTitle">Are you sure?</h2>
+    <p id="sheetBody" class="muted"></p>
+    <div class="btn-row"><button class="btn ghost" type="button" id="sheetCancel" data-act="sheet-cancel">Cancel</button><button class="btn primary" type="button" id="sheetOk" data-act="sheet-ok">Confirm</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'appaday-163-rule';
+  var VERSION = 1;
+  var AREAS = [
+    { area: 'prayer', label: 'Prayer', prompt: 'When, where, and how will you pray?', ph: 'Pray a decade of the Rosary on my drive to work', freq: 'daily' },
+    { area: 'scripture', label: 'Scripture', prompt: 'How will you meet the Word?', ph: 'Read the Gospel of the day before breakfast', freq: 'daily' },
+    { area: 'sacraments', label: 'Sacraments', prompt: 'How will you return to the sacraments?', ph: 'Go to Confession once a month', freq: 'monthly' },
+    { area: 'service', label: 'Service', prompt: 'Whom will you serve, and how?', ph: 'Do one hidden act of service at home', freq: 'thrice' },
+    { area: 'fasting', label: 'Fasting', prompt: 'What small denial will you offer?', ph: 'Give up snacks between meals', freq: 'thrice' }
+  ];
+  var FREQ = {
+    daily: { label: 'Daily', target: 7 },
+    thrice: { label: '3x a week', target: 3 },
+    monthly: { label: 'Monthly', target: 1 }
+  };
+  var FREQ_ORDER = ['daily', 'thrice', 'monthly'];
+  var DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  var DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var KEPT = { yes: 'Yes', mostly: 'Mostly', no: 'No' };
+
+  var state = null;
+  var storageOk = true;
+  var ui = { tab: 'week', viewKey: null, draft: null, exportAll: false, sheetAction: null, modalFocus: null, sheetFocus: null, dayStamp: '' };
+
+  function $(id) { return document.getElementById(id); }
+  var view = $('view');
+
+  /* ---------- small helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function areaInfo(area) {
+    for (var i = 0; i < AREAS.length; i++) { if (AREAS[i].area === area) return AREAS[i]; }
+    return null;
+  }
+  function areaLabel(area) { var a = areaInfo(area); return a ? a.label : area; }
+  function padR(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+  function countTrue(a) { var n = 0; for (var i = 0; i < a.length; i++) { if (a[i]) n++; } return n; }
+  function blankWeek() { return [false, false, false, false, false, false, false]; }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.toggle('show', false); }, 2600);
+  }
+
+  /* ---------- dates (local time, weeks run Monday through Sunday) ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseISO(k) { var p = String(k).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function weekStart(date) {
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var dow = (d.getDay() + 6) % 7;
+    return addDays(d, -dow);
+  }
+  function weekKey(date) { return iso(weekStart(date)); }
+  function shiftWeek(key, n) { return iso(addDays(parseISO(key), 7 * n)); }
+  function fmtDay(d) { return MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function longDate(d) { return MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function rangeLabel(key) {
+    var s = parseISO(key), e = addDays(s, 6);
+    return fmtDay(s) + ' to ' + fmtDay(e) + ', ' + e.getFullYear();
+  }
+  function rangeShort(key) { var s = parseISO(key); return fmtDay(s) + ' to ' + fmtDay(addDays(s, 6)); }
+  /* A week belongs to the month that holds its Thursday. */
+  function monthAnchor(key) { return addDays(parseISO(key), 3); }
+
+  /* ---------- storage ---------- */
+  function isValid(o) {
+    if (!o || typeof o !== 'object') return false;
+    if (typeof o.version !== 'number') return false;
+    if (!Array.isArray(o.commitments) || o.commitments.length !== AREAS.length) return false;
+    for (var i = 0; i < o.commitments.length; i++) {
+      var c = o.commitments[i];
+      if (!c || typeof c.id !== 'string' || typeof c.text !== 'string' || !FREQ[c.freq] || !areaInfo(c.area)) return false;
+    }
+    if (o.weeks && typeof o.weeks !== 'object') return false;
+    if (o.reviews && !Array.isArray(o.reviews)) return false;
+    return true;
+  }
+  function sortReviews(list) { list.sort(function (a, b) { return a.week < b.week ? 1 : a.week > b.week ? -1 : 0; }); return list; }
+  function normalize(o) {
+    var weeks = {};
+    Object.keys(o.weeks || {}).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var w = o.weeks[k] || {}, nw = {};
+      Object.keys(w).forEach(function (id) {
+        var a = w[id];
+        if (!Array.isArray(a)) return;
+        var b = [];
+        for (var i = 0; i < 7; i++) b.push(a[i] === true);
+        nw[id] = b;
+      });
+      weeks[k] = nw;
+    });
+    var reviews = (o.reviews || []).filter(function (r) {
+      return r && typeof r.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.week) && KEPT[r.kept];
+    }).map(function (r) {
+      return {
+        week: r.week, kept: r.kept,
+        obstacle: String(r.obstacle || ''), adjustment: String(r.adjustment || ''),
+        savedAt: String(r.savedAt || ''),
+        snapshot: (Array.isArray(r.snapshot) ? r.snapshot : []).map(function (s) {
+          return { id: String(s.id || ''), area: String(s.area || ''), text: String(s.text || ''), freq: FREQ[s.freq] ? s.freq : 'daily', hits: Math.max(0, +s.hits || 0), target: Math.max(1, +s.target || 1) };
+        })
+      };
+    });
+    var commitments = AREAS.map(function (a) {
+      var c = null;
+      for (var i = 0; i < o.commitments.length; i++) { if (o.commitments[i].area === a.area) c = o.commitments[i]; }
+      c = c || { id: 'c-' + a.area, text: '', freq: a.freq };
+      return { id: c.id, area: a.area, text: String(c.text).slice(0, 120), freq: c.freq };
+    });
+    var created = (typeof o.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.createdAt)) ? o.createdAt.slice(0, 10) : iso(today());
+    return { version: VERSION, createdAt: created, commitments: commitments, weeks: weeks, reviews: sortReviews(reviews) };
+  }
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; return null; }
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      return isValid(o) ? normalize(o) : null;
+    } catch (e) { return null; }
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) { storageOk = false; toast('This browser did not save. Download a backup from settings.'); return false; }
+  }
+  function clearState() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } }
+
+  /* ---------- scoring ---------- */
+  function getMarks(key, id) {
+    var w = state.weeks[key];
+    return (w && w[id]) ? w[id] : blankWeek();
+  }
+  function monthlyHits(id, key) {
+    if (countTrue(getMarks(key, id)) > 0) return 1;
+    var end = addDays(parseISO(key), 6), anchor = monthAnchor(key);
+    var keys = Object.keys(state.weeks);
+    for (var k = 0; k < keys.length; k++) {
+      var a = state.weeks[keys[k]][id];
+      if (!a) continue;
+      var s = parseISO(keys[k]);
+      for (var i = 0; i < 7; i++) {
+        if (!a[i]) continue;
+        var d = addDays(s, i);
+        if (d.getFullYear() === anchor.getFullYear() && d.getMonth() === anchor.getMonth() && d <= end) return 1;
+      }
+    }
+    return 0;
+  }
+  function summarize(rows) {
+    var h = 0, t = 0;
+    rows.forEach(function (r) { h += Math.min(r.hits, r.target); t += r.target; });
+    return { rows: rows, hits: h, target: t, pct: t ? Math.round(h / t * 100) : 0 };
+  }
+  function scoreWeek(key) {
+    return summarize(state.commitments.map(function (c) {
+      var marks = getMarks(key, c.id);
+      return {
+        id: c.id, area: c.area, text: c.text, freq: c.freq,
+        hits: c.freq === 'monthly' ? monthlyHits(c.id, key) : countTrue(marks),
+        target: FREQ[c.freq].target,
+        marks: marks.slice()
+      };
+    }));
+  }
+  function countLabel(r, key) {
+    if (r.freq === 'monthly') return r.hits + '/1 in ' + MONTHS[monthAnchor(key).getMonth()];
+    return r.hits + '/' + r.target;
+  }
+  function findReview(key) {
+    for (var i = 0; i < state.reviews.length; i++) { if (state.reviews[i].week === key) return state.reviews[i]; }
+    return null;
+  }
+  function minKey() {
+    var m = weekKey(parseISO(state.createdAt));
+    Object.keys(state.weeks).forEach(function (k) { var w = weekKey(parseISO(k)); if (w < m) m = w; });
+    state.reviews.forEach(function (r) { if (r.week < m) m = r.week; });
+    return m;
+  }
+  function latestAdjustment(key) {
+    for (var i = 0; i < state.reviews.length; i++) {
+      var r = state.reviews[i];
+      if (r.week < key && r.adjustment) return r;
+    }
+    return null;
+  }
+
+  /* ---------- rule form (setup and settings) ---------- */
+  function ruleFormHTML(prefix, vals) {
+    return AREAS.map(function (a) {
+      var v = vals[a.area] || { text: '', freq: a.freq };
+      var fid = prefix + '-rule-' + a.area;
+      return '<div class="card rule-card" data-area="' + a.area + '">' +
+        '<div class="area-tag">' + a.label + '</div>' +
+        '<div class="prompt-row"><label class="prompt" for="' + fid + '">' + esc(a.prompt) + '</label><span class="count" data-count="' + a.area + '">' + v.text.length + '/120</span></div>' +
+        '<input id="' + fid + '" class="rule-input" type="text" maxlength="120" autocomplete="off" enterkeyhint="next" placeholder="' + esc(a.ph) + '" value="' + esc(v.text) + '" data-area="' + a.area + '">' +
+        '<div class="seg" role="group" aria-label="' + a.label + ' frequency">' +
+        FREQ_ORDER.map(function (f) {
+          return '<button type="button" data-act="freq" data-freq="' + f + '" aria-pressed="' + (v.freq === f ? 'true' : 'false') + '">' + FREQ[f].label + '</button>';
+        }).join('') +
+        '</div>' +
+        '<p class="err" data-err="' + a.area + '" hidden>Write one sentence for ' + a.label.toLowerCase() + '.</p>' +
+        '</div>';
+    }).join('');
+  }
+  function readRuleForm(container) {
+    var out = { ok: true, values: {}, firstBad: null };
+    AREAS.forEach(function (a) {
+      var card = container.querySelector('.rule-card[data-area="' + a.area + '"]');
+      var input = card.querySelector('.rule-input');
+      var pressed = card.querySelector('[data-act="freq"][aria-pressed="true"]');
+      var text = input.value.replace(/\s+/g, ' ').trim();
+      var err = card.querySelector('[data-err]');
+      err.hidden = !!text;
+      if (!text) { out.ok = false; if (!out.firstBad) out.firstBad = input; }
+      out.values[a.area] = { text: text, freq: pressed ? pressed.getAttribute('data-freq') : a.freq };
+    });
+    return out;
+  }
+
+  /* ---------- screens ---------- */
+  function renderSetup() {
+    view.innerHTML =
+      '<section class="intro"><h2>Write your rule</h2>' +
+      '<p class="muted">A rule of life is a handful of small, honest commitments that shape an ordinary week around God. Write one plain sentence for each area below. Make each one small enough to keep on your hardest week; you can grow it later.</p></section>' +
+      ruleFormHTML('s', {}) +
+      '<p class="err" id="setupErr" hidden>Each of the five areas needs one sentence before you begin.</p>' +
+      '<button class="btn primary wide" type="button" data-act="save-setup">Begin living this rule</button>' +
+      '<p class="center" style="margin-top:12px"><button class="link-btn" type="button" data-act="restore">Restore from a backup</button></p>';
+  }
+
+  function chevron(dir) {
+    var d = dir === 'l' ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+
+  function reviewTarget(key, cur, t) {
+    if (key < cur) return { key: key, note: '' };
+    if (t.getDay() === 0) return { key: cur, note: '' };
+    var last = shiftWeek(cur, -1);
+    if (last >= minKey() && !findReview(last)) return { key: last, note: 'Last week is still waiting for your review.' };
+    return null;
+  }
+
+  function renderRow(r, key, t) {
+    var start = parseISO(key), boxes = '';
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(start, i), fut = d > t, isT = sameDay(d, t);
+      boxes += '<button type="button" class="day' + (isT ? ' today' : '') + '" data-act="day" data-id="' + esc(r.id) + '" data-i="' + i + '"' +
+        ' aria-pressed="' + (r.marks[i] ? 'true' : 'false') + '" aria-label="' + areaLabel(r.area) + ', ' + DAY_NAMES[i] + ' ' + fmtDay(d) + (isT ? ', today' : '') + '"' +
+        (fut ? ' disabled' : '') + '><span>' + DAY_LETTERS[i] + '</span></button>';
+    }
+    var met = r.hits >= r.target;
+    return '<article class="card crow' + (met ? ' met' : '') + '">' +
+      '<div class="crow-top"><span class="area-tag">' + areaLabel(r.area) + '<span class="freq">' + FREQ[r.freq].label + '</span></span>' +
+      '<span class="hits">' + countLabel(r, key) + '</span></div>' +
+      '<p class="ctext">' + esc(r.text) + '</p>' +
+      '<div class="days">' + boxes + '</div></article>';
+  }
+
+  function renderReview(rt) {
+    var key = rt.key, ex = findReview(key);
+    var d = (ui.draft && ui.draft.key === key) ? ui.draft :
+      (ex ? { kept: ex.kept, obstacle: ex.obstacle, adjustment: ex.adjustment } : { kept: '', obstacle: '', adjustment: '' });
+    var sc = scoreWeek(key);
+    var list = sc.rows.map(function (r) {
+      return '<li><span>' + areaLabel(r.area) + '</span><span class="' + (r.hits >= r.target ? 'met' : '') + '">' + countLabel(r, key) + '</span></li>';
+    }).join('');
+    var kept = ['yes', 'mostly', 'no'].map(function (k) {
+      return '<button type="button" data-act="kept" data-kept="' + k + '" aria-pressed="' + (d.kept === k ? 'true' : 'false') + '">' + KEPT[k] + '</button>';
+    }).join('');
+    return '<section class="card review" id="review" data-key="' + key + '">' +
+      (rt.note ? '<p class="note">' + rt.note + '</p>' : '') +
+      '<h2>Sunday review</h2>' +
+      '<p class="muted small">' + rangeLabel(key) + '. ' + sc.hits + ' of ' + sc.target + ' marks, ' + sc.pct + '%.' + (ex ? ' Already reviewed; saving again replaces it.' : '') + '</p>' +
+      '<ul class="snap">' + list + '</ul>' +
+      '<div class="q" id="keptQ">Did you keep your rule this week?</div>' +
+      '<div class="seg kept" role="group" aria-labelledby="keptQ">' + kept + '</div>' +
+      '<p class="err" id="keptErr" hidden>Choose yes, mostly, or no.</p>' +
+      '<label class="lbl" for="rv-ob">What got in the way?</label>' +
+      '<textarea id="rv-ob" maxlength="400" placeholder="Late nights, travel, I skipped the hard one first">' + esc(d.obstacle) + '</textarea>' +
+      '<label class="lbl" for="rv-adj">One adjustment for next week</label>' +
+      '<textarea id="rv-adj" maxlength="160" placeholder="Pray before I open my phone">' + esc(d.adjustment) + '</textarea>' +
+      '<p class="hint">It will greet you next week as This week I will.</p>' +
+      '<button class="btn primary wide" type="button" data-act="save-review">' + (ex ? 'Update review' : 'Save review') + '</button>' +
+      '</section>';
+  }
+
+  function renderWeek() {
+    var t = today(), cur = weekKey(t), minK = minKey();
+    var key = ui.viewKey || cur;
+    if (key > cur) key = cur;
+    if (key < minK) key = minK;
+    ui.viewKey = key;
+    var sc = scoreWeek(key);
+    var title = key === cur ? 'This week' : (key === shiftWeek(cur, -1) ? 'Last week' : 'Week of');
+    var rt = reviewTarget(key, cur, t);
+    var html = '<div class="card weeknav">' +
+      '<button class="icon-btn" type="button" data-act="prev" aria-label="Previous week"' + (key <= minK ? ' disabled' : '') + '>' + chevron('l') + '</button>' +
+      '<div class="weeklabel"><div class="wk-title">' + title + '</div><div class="wk-range">' + rangeLabel(key) + '</div></div>' +
+      '<button class="icon-btn" type="button" data-act="next" aria-label="Next week"' + (key >= cur ? ' disabled' : '') + '>' + chevron('r') + '</button>' +
+      '</div>';
+    if (key !== cur) html += '<button class="link-btn backwk" type="button" data-act="this-week">Back to this week</button>';
+    var adj = latestAdjustment(key);
+    if (adj) {
+      html += '<div class="banner"><div class="banner-k">This week I will</div><div class="banner-t">' + esc(adj.adjustment) + '</div>' +
+        '<div class="banner-s">From your review of ' + rangeShort(adj.week) + '</div></div>';
+    }
+    if (rt) {
+      html += '<button class="jump" type="button" data-act="jump-review"><span>' +
+        (rt.key === key ? 'Sunday review is open' : 'Review last week') + '</span>' + chevron('r') + '</button>';
+    }
+    html += sc.rows.map(function (r) { return renderRow(r, key, t); }).join('');
+    html += '<div class="tally">' + sc.hits + ' of ' + sc.target + ' marks kept, ' + sc.pct + '%</div>';
+    if (rt) html += renderReview(rt);
+    view.innerHTML = html;
+  }
+
+  function renderArchive() {
+    var cur = weekKey(today()), minK = minKey(), cols = '', lastMonth = -1;
+    for (var i = 11; i >= 0; i--) {
+      var k = shiftWeek(cur, -i), s = parseISO(k), rv = findReview(k), pct = null, cls = '', tip;
+      if (rv) { pct = summarize(rv.snapshot).pct; cls = 'k-' + rv.kept; tip = rangeShort(k) + ': ' + pct + '%, kept ' + KEPT[rv.kept].toLowerCase(); }
+      else if (k >= minK) { pct = scoreWeek(k).pct; cls = 'k-none'; tip = rangeShort(k) + ': ' + pct + '%, not reviewed'; }
+      else { tip = rangeShort(k) + ': before your rule began'; }
+      var mon = s.getMonth() !== lastMonth ? MONTHS[s.getMonth()] : '';
+      lastMonth = s.getMonth();
+      cols += '<div class="bcol" title="' + tip + '"><div class="btrack">' +
+        (pct === null ? '' : '<div class="bar ' + cls + '" style="height:' + Math.max(pct, 4) + '%"></div>') +
+        '</div><div class="blab">' + s.getDate() + '</div><div class="bmon">' + mon + '</div></div>';
+    }
+    var total = state.reviews.length, good = 0;
+    state.reviews.forEach(function (r) { if (r.kept !== 'no') good++; });
+    var share = total
+      ? 'Kept or mostly kept in ' + good + ' of ' + total + ' reviewed week' + (total === 1 ? '' : 's') + ', ' + Math.round(good / total * 100) + '%.'
+      : 'No reviews yet. Your first Sunday review will appear here.';
+    var cards = state.reviews.map(function (r) {
+      var sm = summarize(r.snapshot);
+      return '<article class="card rcard"><div class="rc-top"><div><div class="rc-range">' + rangeLabel(r.week) + '</div>' +
+        '<div class="muted small">' + sm.hits + ' of ' + sm.target + ' marks, ' + sm.pct + '%</div></div>' +
+        '<span class="badge k-' + r.kept + '">' + KEPT[r.kept] + '</span></div>' +
+        '<ul class="snap">' + r.snapshot.map(function (s) {
+          return '<li><span>' + esc(areaLabel(s.area)) + '</span><span class="' + (s.hits >= s.target ? 'met' : '') + '">' + s.hits + '/' + s.target + '</span></li>';
+        }).join('') + '</ul>' +
+        (r.obstacle ? '<p><strong>Obstacle.</strong> ' + esc(r.obstacle) + '</p>' : '') +
+        (r.adjustment ? '<p><strong>Adjustment.</strong> ' + esc(r.adjustment) + '</p>' : '') +
+        '<button class="btn ghost sm" type="button" data-act="open-week" data-key="' + r.week + '">Open this week</button></article>';
+    }).join('');
+    view.innerHTML = '<section class="card"><h2>Twelve weeks</h2><p class="muted small">Bar height is the share of marks kept. Color is your Sunday answer.</p>' +
+      '<div class="bars" role="img" aria-label="Twelve week chart. ' + esc(share) + '">' + cols + '</div>' +
+      '<div class="legend"><span><i class="k-yes"></i>Kept</span><span><i class="k-mostly"></i>Mostly</span><span><i class="k-no"></i>Not kept</span><span><i class="k-none"></i>Not reviewed</span></div>' +
+      '<p class="share">' + share + '</p></section>' +
+      (cards || '');
+  }
+
+  function exportText(all) {
+    var t = today(), cur = weekKey(t), L = [];
+    L.push('MY RULE OF LIFE');
+    L.push('Written ' + longDate(parseISO(state.createdAt)) + '. Exported ' + longDate(t) + '.');
+    L.push('');
+    state.commitments.forEach(function (c) {
+      L.push(areaLabel(c.area).toUpperCase() + ' (' + FREQ[c.freq].label + ')');
+      L.push('  ' + c.text);
+    });
+    L.push('');
+    L.push('THIS WEEK, ' + rangeLabel(cur).toUpperCase());
+    L.push('X kept, o missed, . still ahead');
+    L.push(padR('', 12) + DAY_LETTERS.join(' '));
+    var sc = scoreWeek(cur), start = parseISO(cur);
+    sc.rows.forEach(function (r) {
+      var m = [];
+      for (var i = 0; i < 7; i++) m.push(addDays(start, i) > t ? '.' : (r.marks[i] ? 'X' : 'o'));
+      L.push(padR(areaLabel(r.area), 12) + m.join(' ') + '   ' + countLabel(r, cur));
+    });
+    L.push('So far: ' + sc.hits + ' of ' + sc.target + ' marks, ' + sc.pct + '%');
+    L.push('');
+    var revs = all ? state.reviews : state.reviews.slice(0, 4);
+    if (!revs.length) {
+      L.push('WEEKLY REVIEWS');
+      L.push('No weekly reviews yet.');
+    } else {
+      L.push(all ? 'WEEKLY REVIEWS, ALL ' + revs.length : 'WEEKLY REVIEWS, LAST ' + revs.length);
+      revs.forEach(function (r) {
+        var sm = summarize(r.snapshot);
+        L.push('');
+        L.push('Week of ' + rangeLabel(r.week));
+        L.push('  Kept the rule: ' + KEPT[r.kept] + ' (' + sm.pct + '% of marks)');
+        r.snapshot.forEach(function (s) { L.push('  ' + padR(areaLabel(s.area), 12) + padR(s.hits + '/' + s.target, 6) + s.text); });
+        if (r.obstacle) L.push('  Obstacle: ' + r.obstacle);
+        if (r.adjustment) L.push('  Adjustment: ' + r.adjustment);
+      });
+    }
+    return L.join('\n') + '\n';
+  }
+
+  function renderExport() {
+    view.innerHTML = '<section class="card"><h2>Export</h2>' +
+      '<p class="muted small">Plain text for your spiritual director, a journal, or an email.</p>' +
+      '<div class="seg" role="group" aria-label="Reviews to include">' +
+      '<button type="button" data-act="scope" data-scope="4" aria-pressed="' + (!ui.exportAll ? 'true' : 'false') + '">Last 4 reviews</button>' +
+      '<button type="button" data-act="scope" data-scope="all" aria-pressed="' + (ui.exportAll ? 'true' : 'false') + '">All reviews</button>' +
+      '</div></section>' +
+      '<pre class="export" id="exportText" tabindex="0" aria-label="Export preview">' + esc(exportText(ui.exportAll)) + '</pre>' +
+      '<div class="btn-row"><button class="btn primary" type="button" data-act="copy">Copy</button>' +
+      (navigator.share ? '<button class="btn ghost" type="button" data-act="share">Share</button>' : '') +
+      '<button class="btn ghost" type="button" data-act="download-txt">Download .txt</button></div>';
+  }
+
+  function render() {
+    var tabs = $('tabs');
+    ui.dayStamp = iso(today());
+    if (!state) { tabs.hidden = true; renderSetup(); return; }
+    tabs.hidden = false;
+    var btns = tabs.querySelectorAll('.tab');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-selected', btns[i].getAttribute('data-tab') === ui.tab ? 'true' : 'false');
+    if (ui.tab === 'archive') renderArchive();
+    else if (ui.tab === 'export') renderExport();
+    else renderWeek();
+  }
+
+  /* ---------- review draft and focus keeping ---------- */
+  function captureDraft() {
+    var rv = $('review');
+    if (!rv) return;
+    var p = rv.querySelector('[data-act="kept"][aria-pressed="true"]');
+    ui.draft = { key: rv.getAttribute('data-key'), kept: p ? p.getAttribute('data-kept') : '', obstacle: $('rv-ob').value, adjustment: $('rv-adj').value };
+  }
+  function refocus(sel) {
+    var e = view.querySelector(sel);
+    if (e) { try { e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
+  }
+  function pressInGroup(btn) {
+    var sibs = btn.parentNode.querySelectorAll('button');
+    for (var i = 0; i < sibs.length; i++) sibs[i].setAttribute('aria-pressed', sibs[i] === btn ? 'true' : 'false');
+  }
+
+  /* ---------- downloads, copy, share ---------- */
+  function downloadFile(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      return true;
+    } catch (e) { toast('This browser blocked the download.'); return false; }
+  }
+  function fallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? 'Copied to the clipboard.' : 'Copy did not work here. Select the text and copy it.');
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(function () { toast('Copied to the clipboard.'); }, function () { fallbackCopy(txt); });
+    } else { fallbackCopy(txt); }
+  }
+
+  function backupJSON() {
+    var ok = downloadFile('rule-of-life-backup-' + iso(today()) + '.json',
+      JSON.stringify({ app: KEY, exportedAt: new Date().toISOString(), data: state }, null, 2), 'application/json');
+    if (ok) toast('Backup downloaded.');
+  }
+  function restoreJSON(file) {
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onerror = function () { toast('That file could not be read.'); };
+    rd.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(rd.result)); } catch (e) { toast('That file is not a valid backup.'); return; }
+      if (obj && obj.app && obj.app !== KEY) { toast('That backup belongs to a different app.'); return; }
+      var data = (obj && obj.data) ? obj.data : obj;
+      if (!data || typeof data.version !== 'number') { toast('That file is not a Rule of Life backup.'); return; }
+      if (data.version > VERSION) { toast('That backup is from a newer version of this app.'); return; }
+      if (!isValid(data)) { toast('That backup is missing part of a rule.'); return; }
+      var clean = normalize(data);
+      openSheet({
+        title: 'Restore this backup?',
+        body: 'It holds a rule written ' + longDate(parseISO(clean.createdAt)) + ' and ' + clean.reviews.length + ' review' + (clean.reviews.length === 1 ? '' : 's') + '.' +
+          (state ? ' Everything now on this device will be replaced.' : ''),
+        ok: 'Restore', danger: !!state,
+        onOk: function () {
+          state = clean; saveState();
+          closeModal();
+          ui.tab = 'week'; ui.viewKey = weekKey(today()); ui.draft = null;
+          render(); toast('Backup restored.');
+        }
+      });
+    };
+    rd.readAsText(file);
+  }
+
+  /* ---------- settings modal and confirmation sheet ---------- */
+  function openModal() {
+    ui.modalFocus = document.activeElement;
+    var html = '';
+    if (state) {
+      var vals = {};
+      state.commitments.forEach(function (c) { vals[c.area] = { text: c.text, freq: c.freq }; });
+      html += '<p class="muted small">Edits apply from now on. Saved reviews keep the rule as it stood that week.</p>' +
+        ruleFormHTML('m', vals) +
+        '<button class="btn primary wide" type="button" data-act="save-rule">Save rule</button>';
+    }
+    html += '<h2 class="mt">Backup</h2><p class="muted small">Your rule lives only in this browser. A backup file keeps it safe or moves it to another device.</p>' +
+      '<div class="btn-row">' + (state ? '<button class="btn ghost" type="button" data-act="backup">Download backup</button>' : '') +
+      '<button class="btn ghost" type="button" data-act="restore">Restore from file</button></div>';
+    if (state) html += '<h2 class="mt">Start over</h2><p class="muted small">Erase the rule, every check, and every review on this device.</p><button class="btn danger" type="button" data-act="reset">Erase everything</button>';
+    if (!storageOk) html += '<p class="err">This browser is not keeping data. Use Download backup before you close it.</p>';
+    $('modalBody').innerHTML = html;
+    $('modal').hidden = false;
+    document.body.classList.add('locked');
+    $('modalClose').focus();
+  }
+  function closeModal() {
+    if ($('modal').hidden) return;
+    $('modal').hidden = true;
+    $('modalBody').innerHTML = '';
+    document.body.classList.toggle('locked', false);
+    if (ui.modalFocus && document.body.contains(ui.modalFocus)) ui.modalFocus.focus();
+  }
+  function openSheet(o) {
+    ui.sheetFocus = document.activeElement;
+    ui.sheetAction = o.onOk || null;
+    $('sheetTitle').textContent = o.title;
+    $('sheetBody').textContent = o.body;
+    $('sheetOk').textContent = o.ok || 'Confirm';
+    $('sheetOk').className = 'btn ' + (o.danger ? 'danger' : 'primary');
+    $('sheet').hidden = false;
+    document.body.classList.add('locked');
+    $('sheetCancel').focus();
+  }
+  function closeSheet() {
+    $('sheet').hidden = true;
+    ui.sheetAction = null;
+    if ($('modal').hidden) document.body.classList.toggle('locked', false);
+    if (ui.sheetFocus && document.body.contains(ui.sheetFocus)) ui.sheetFocus.focus();
+  }
+
+  /* ---------- actions ---------- */
+  var actions = {
+    freq: function (el) { pressInGroup(el); },
+    'save-setup': function () {
+      var r = readRuleForm(view);
+      $('setupErr').hidden = r.ok;
+      if (!r.ok) { r.firstBad.focus(); return; }
+      state = {
+        version: VERSION, createdAt: iso(today()),
+        commitments: AREAS.map(function (a) { return { id: 'c-' + a.area, area: a.area, text: r.values[a.area].text, freq: r.values[a.area].freq }; }),
+        weeks: {}, reviews: []
+      };
+      saveState();
+      ui.tab = 'week'; ui.viewKey = weekKey(today());
+      render();
+      window.scrollTo(0, 0);
+      toast('Your rule is written. Begin today.');
+    },
+    tab: function (el) {
+      if (ui.tab === 'week') captureDraft();
+      ui.tab = el.getAttribute('data-tab');
+      render();
+    },
+    prev: function () { ui.draft = null; ui.viewKey = shiftWeek(ui.viewKey, -1); renderWeek(); refocus('[data-act="prev"]:not([disabled])') ; },
+    next: function () { ui.draft = null; ui.viewKey = shiftWeek(ui.viewKey, 1); renderWeek(); refocus('[data-act="next"]:not([disabled])'); },
+    'this-week': function () { ui.draft = null; ui.viewKey = weekKey(today()); renderWeek(); },
+    day: function (el) {
+      if (el.disabled) return;
+      captureDraft();
+      var key = ui.viewKey, id = el.getAttribute('data-id'), i = +el.getAttribute('data-i');
+      var w = state.weeks[key] || (state.weeks[key] = {});
+      var a = w[id] || (w[id] = blankWeek());
+      a[i] = !a[i];
+      saveState();
+      renderWeek();
+      refocus('[data-act="day"][data-id="' + id + '"][data-i="' + i + '"]');
+    },
+    'jump-review': function () {
+      var rv = $('review');
+      if (rv) { rv.scrollIntoView({ behavior: 'smooth', block: 'start' }); var b = rv.querySelector('[data-act="kept"]'); if (b) { try { b.focus({ preventScroll: true }); } catch (x) { b.focus(); } } }
+    },
+    kept: function (el) { pressInGroup(el); $('keptErr').hidden = true; },
+    'save-review': function () {
+      var rv = $('review'), key = rv.getAttribute('data-key');
+      var p = rv.querySelector('[data-act="kept"][aria-pressed="true"]');
+      if (!p) { $('keptErr').hidden = false; rv.querySelector('[data-act="kept"]').focus(); return; }
+      var replaced = !!findReview(key);
+      var sc = scoreWeek(key);
+      var rec = {
+        week: key, kept: p.getAttribute('data-kept'),
+        obstacle: $('rv-ob').value.trim(), adjustment: $('rv-adj').value.replace(/\s+/g, ' ').trim(),
+        savedAt: new Date().toISOString(),
+        snapshot: sc.rows.map(function (r) { return { id: r.id, area: r.area, text: r.text, freq: r.freq, hits: r.hits, target: r.target }; })
+      };
+      state.reviews = state.reviews.filter(function (r) { return r.week !== key; });
+      state.reviews.push(rec);
+      sortReviews(state.reviews);
+      ui.draft = null;
+      saveState();
+      renderWeek();
+      toast(replaced ? 'Review updated.' : 'Review saved. Go in peace.');
+    },
+    'open-week': function (el) {
+      ui.tab = 'week'; ui.viewKey = el.getAttribute('data-key'); ui.draft = null;
+      render();
+      var rv = $('review');
+      if (rv) rv.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    },
+    scope: function (el) { ui.exportAll = el.getAttribute('data-scope') === 'all'; renderExport(); refocus('[data-act="scope"][aria-pressed="true"]'); },
+    copy: function () { copyText(exportText(ui.exportAll)); },
+    share: function () {
+      if (!navigator.share) return;
+      navigator.share({ title: 'My Rule of Life', text: exportText(ui.exportAll) }).catch(function () { /* user closed the share sheet */ });
+    },
+    'download-txt': function () {
+      if (downloadFile('rule-of-life-' + iso(today()) + '.txt', exportText(ui.exportAll), 'text/plain')) toast('Saved as a text file.');
+    },
+    gear: function () { if (state && ui.tab === 'week') captureDraft(); openModal(); },
+    'close-modal': function () { closeModal(); },
+    'save-rule': function () {
+      var body = $('modalBody'), r = readRuleForm(body);
+      if (!r.ok) { r.firstBad.focus(); return; }
+      state.commitments.forEach(function (c) { c.text = r.values[c.area].text; c.freq = r.values[c.area].freq; });
+      saveState();
+      closeModal();
+      render();
+      toast('Rule saved.');
+    },
+    backup: function () { backupJSON(); },
+    restore: function () { var f = $('restoreFile'); f.value = ''; f.click(); },
+    reset: function () {
+      openSheet({
+        title: 'Erase everything?',
+        body: 'This deletes your rule, every check, and every review on this device. Download a backup first if you may want them again.',
+        ok: 'Erase everything', danger: true,
+        onOk: function () {
+          clearState(); state = null; ui.draft = null; ui.tab = 'week'; ui.viewKey = null;
+          closeModal(); render(); window.scrollTo(0, 0);
+          toast('Erased. Write a new rule whenever you are ready.');
+        }
+      });
+    },
+    'sheet-cancel': function () { closeSheet(); },
+    'sheet-ok': function () { var fn = ui.sheetAction; closeSheet(); if (fn) fn(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var ov = e.target;
+    if (ov === $('sheet')) { closeSheet(); return; }
+    if (ov === $('modal')) { closeModal(); return; }
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var fn = actions[el.getAttribute('data-act')];
+    if (fn) fn(el);
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('rule-input')) {
+      var card = t.closest('.rule-card');
+      var c = card.querySelector('[data-count]');
+      if (c) c.textContent = t.value.length + '/120';
+      if (t.value.trim()) card.querySelector('[data-err]').hidden = true;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!$('sheet').hidden) closeSheet();
+      else if (!$('modal').hidden) closeModal();
+    } else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('rule-input')) {
+      e.preventDefault();
+      var inputs = e.target.closest('#view, #modalBody').querySelectorAll('.rule-input');
+      for (var i = 0; i < inputs.length; i++) {
+        if (inputs[i] === e.target) { if (inputs[i + 1]) inputs[i + 1].focus(); else e.target.blur(); break; }
+      }
+    }
+  });
+  $('restoreFile').addEventListener('change', function (e) { restoreJSON(e.target.files && e.target.files[0]); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !state) return;
+    if (iso(today()) === ui.dayStamp) return;
+    if (!$('modal').hidden || !$('sheet').hidden) return;
+    if (ui.tab === 'week') { captureDraft(); if (ui.viewKey === weekKey(addDays(today(), -1))) ui.viewKey = weekKey(today()); }
+    render();
+  });
+
+  state = loadState();
+  ui.viewKey = weekKey(today());
+  render();
+})();
+</script>
+</body>
+</html>
