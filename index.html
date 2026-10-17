@@ -71,6 +71,12 @@ textarea{min-height:84px;resize:vertical;line-height:1.4}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .seg.kept button[data-kept="mostly"][aria-pressed="true"]{background:var(--gold);color:#241a10}
 .seg.kept button[data-kept="no"][aria-pressed="true"]{background:var(--slate);color:#fff}
+.times{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.times[hidden]{display:none}
+.times-lbl{font-size:14px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper .icon-btn{font-size:22px;line-height:1}
+.times-val{min-width:32px;text-align:center;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .err{color:#ff9b7a;font-size:14px;margin:8px 0 0}
 .err[hidden]{display:none}
 
@@ -213,20 +219,36 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
   'use strict';
 
   var KEY = 'appaday-163-rule';
-  var VERSION = 1;
+  var VERSION = 2;
   var AREAS = [
     { area: 'prayer', label: 'Prayer', prompt: 'When, where, and how will you pray?', ph: 'Pray a decade of the Rosary on my drive to work', freq: 'daily' },
     { area: 'scripture', label: 'Scripture', prompt: 'How will you meet the Word?', ph: 'Read the Gospel of the day before breakfast', freq: 'daily' },
     { area: 'sacraments', label: 'Sacraments', prompt: 'How will you return to the sacraments?', ph: 'Go to Confession once a month', freq: 'monthly' },
-    { area: 'service', label: 'Service', prompt: 'Whom will you serve, and how?', ph: 'Do one hidden act of service at home', freq: 'thrice' },
-    { area: 'fasting', label: 'Fasting', prompt: 'What small denial will you offer?', ph: 'Give up snacks between meals', freq: 'thrice' }
+    { area: 'service', label: 'Service', prompt: 'Whom will you serve, and how?', ph: 'Do one hidden act of service at home', freq: 'weekly', times: 3 },
+    { area: 'fasting', label: 'Fasting', prompt: 'What small denial will you offer?', ph: 'Fast from meat and snacks on Friday', freq: 'weekly', times: 1 }
   ];
   var FREQ = {
     daily: { label: 'Daily', target: 7 },
-    thrice: { label: '3x a week', target: 3 },
+    weekly: { label: 'Weekly', target: 1 },
     monthly: { label: 'Monthly', target: 1 }
   };
-  var FREQ_ORDER = ['daily', 'thrice', 'monthly'];
+  var FREQ_ORDER = ['daily', 'weekly', 'monthly'];
+  var MAX_TIMES = 6;
+  /* Older saves used freq 'thrice'; it reads as weekly, three times. */
+  function okFreq(f) { return !!FREQ[f] || f === 'thrice'; }
+  function clampTimes(n) { n = Math.round(+n || 1); return n < 1 ? 1 : (n > MAX_TIMES ? MAX_TIMES : n); }
+  function fixFreq(o) {
+    var f = o.freq, t = o.times;
+    if (f === 'thrice') { f = 'weekly'; t = 3; }
+    if (!FREQ[f]) f = 'daily';
+    return { freq: f, times: f === 'weekly' ? clampTimes(t) : 1 };
+  }
+  function targetOf(c) { return c.freq === 'weekly' ? clampTimes(c.times) : FREQ[c.freq].target; }
+  function freqLabel(c) {
+    if (c.freq !== 'weekly') return FREQ[c.freq].label;
+    var t = clampTimes(c.times);
+    return t === 1 ? 'Weekly' : t + 'x a week';
+  }
   var DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   var DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -292,7 +314,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     if (!Array.isArray(o.commitments) || o.commitments.length !== AREAS.length) return false;
     for (var i = 0; i < o.commitments.length; i++) {
       var c = o.commitments[i];
-      if (!c || typeof c.id !== 'string' || typeof c.text !== 'string' || !FREQ[c.freq] || !areaInfo(c.area)) return false;
+      if (!c || typeof c.id !== 'string' || typeof c.text !== 'string' || !okFreq(c.freq) || !areaInfo(c.area)) return false;
     }
     if (o.weeks && typeof o.weeks !== 'object') return false;
     if (o.reviews && !Array.isArray(o.reviews)) return false;
@@ -321,15 +343,17 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
         obstacle: String(r.obstacle || ''), adjustment: String(r.adjustment || ''),
         savedAt: String(r.savedAt || ''),
         snapshot: (Array.isArray(r.snapshot) ? r.snapshot : []).map(function (s) {
-          return { id: String(s.id || ''), area: String(s.area || ''), text: String(s.text || ''), freq: FREQ[s.freq] ? s.freq : 'daily', hits: Math.max(0, +s.hits || 0), target: Math.max(1, +s.target || 1) };
+          var ff = fixFreq(s);
+          return { id: String(s.id || ''), area: String(s.area || ''), text: String(s.text || ''), freq: ff.freq, times: ff.times, hits: Math.max(0, +s.hits || 0), target: Math.max(1, +s.target || 1) };
         })
       };
     });
     var commitments = AREAS.map(function (a) {
       var c = null;
       for (var i = 0; i < o.commitments.length; i++) { if (o.commitments[i].area === a.area) c = o.commitments[i]; }
-      c = c || { id: 'c-' + a.area, text: '', freq: a.freq };
-      return { id: c.id, area: a.area, text: String(c.text).slice(0, 120), freq: c.freq };
+      c = c || { id: 'c-' + a.area, text: '', freq: a.freq, times: a.times };
+      var ff = fixFreq(c);
+      return { id: c.id, area: a.area, text: String(c.text).slice(0, 120), freq: ff.freq, times: ff.times };
     });
     var created = (typeof o.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.createdAt)) ? o.createdAt.slice(0, 10) : iso(today());
     return { version: VERSION, createdAt: created, commitments: commitments, weeks: weeks, reviews: sortReviews(reviews) };
@@ -379,9 +403,9 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     return summarize(state.commitments.map(function (c) {
       var marks = getMarks(key, c.id);
       return {
-        id: c.id, area: c.area, text: c.text, freq: c.freq,
+        id: c.id, area: c.area, text: c.text, freq: c.freq, times: c.times,
         hits: c.freq === 'monthly' ? monthlyHits(c.id, key) : countTrue(marks),
-        target: FREQ[c.freq].target,
+        target: targetOf(c),
         marks: marks.slice()
       };
     }));
@@ -411,7 +435,8 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
   /* ---------- rule form (setup and settings) ---------- */
   function ruleFormHTML(prefix, vals) {
     return AREAS.map(function (a) {
-      var v = vals[a.area] || { text: '', freq: a.freq };
+      var v = vals[a.area] || { text: '', freq: a.freq, times: a.times || 1 };
+      var tm = v.freq === 'weekly' ? clampTimes(v.times) : (a.times || 1);
       var fid = prefix + '-rule-' + a.area;
       return '<div class="card rule-card" data-area="' + a.area + '">' +
         '<div class="area-tag">' + a.label + '</div>' +
@@ -422,7 +447,14 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
           return '<button type="button" data-act="freq" data-freq="' + f + '" aria-pressed="' + (v.freq === f ? 'true' : 'false') + '">' + FREQ[f].label + '</button>';
         }).join('') +
         '</div>' +
-        '<p class="err" data-err="' + a.area + '" hidden>Write one sentence for ' + a.label.toLowerCase() + '.</p>' +
+        '<div class="times" data-times-row' + (v.freq === 'weekly' ? '' : ' hidden') + '>' +
+        '<span class="times-lbl" id="' + fid + '-tl">Times a week</span>' +
+        '<div class="stepper" role="group" aria-labelledby="' + fid + '-tl">' +
+        '<button type="button" class="icon-btn" data-act="times" data-d="-1" aria-label="Fewer times a week"' + (tm <= 1 ? ' disabled' : '') + '>&minus;</button>' +
+        '<output class="times-val" data-times="' + tm + '" aria-live="polite">' + tm + '</output>' +
+        '<button type="button" class="icon-btn" data-act="times" data-d="1" aria-label="More times a week"' + (tm >= MAX_TIMES ? ' disabled' : '') + '>+</button>' +
+        '</div></div>' +
+        '<p class="err" data-err=""' + a.area + '" hidden>Write one sentence for ' + a.label.toLowerCase() + '.</p>' +
         '</div>';
     }).join('');
   }
@@ -436,7 +468,8 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       var err = card.querySelector('[data-err]');
       err.hidden = !!text;
       if (!text) { out.ok = false; if (!out.firstBad) out.firstBad = input; }
-      out.values[a.area] = { text: text, freq: pressed ? pressed.getAttribute('data-freq') : a.freq };
+      var tv = card.querySelector('[data-times]');
+      out.values[a.area] = { text: text, freq: pressed ? pressed.getAttribute('data-freq') : a.freq, times: tv ? clampTimes(tv.getAttribute('data-times')) : 1 };
     });
     return out;
   }
@@ -475,7 +508,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     }
     var met = r.hits >= r.target;
     return '<article class="card crow' + (met ? ' met' : '') + '">' +
-      '<div class="crow-top"><span class="area-tag">' + areaLabel(r.area) + '<span class="freq">' + FREQ[r.freq].label + '</span></span>' +
+      '<div class="crow-top"><span class="area-tag">' + areaLabel(r.area) + '<span class="freq">' + freqLabel(r) + '</span></span>' +
       '<span class="hits">' + countLabel(r, key) + '</span></div>' +
       '<p class="ctext">' + esc(r.text) + '</p>' +
       '<div class="days">' + boxes + '</div></article>';
@@ -582,7 +615,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     L.push('Written ' + longDate(parseISO(state.createdAt)) + '. Exported ' + longDate(t) + '.');
     L.push('');
     state.commitments.forEach(function (c) {
-      L.push(areaLabel(c.area).toUpperCase() + ' (' + FREQ[c.freq].label + ')');
+      L.push(areaLabel(c.area).toUpperCase() + ' (' + freqLabel(c) + ')');
       L.push('  ' + c.text);
     });
     L.push('');
@@ -728,7 +761,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     var html = '';
     if (state) {
       var vals = {};
-      state.commitments.forEach(function (c) { vals[c.area] = { text: c.text, freq: c.freq }; });
+      state.commitments.forEach(function (c) { vals[c.area] = { text: c.text, freq: c.freq, times: c.times }; });
       html += '<p class="muted small">Edits apply from now on. Saved reviews keep the rule as it stood that week.</p>' +
         ruleFormHTML('m', vals) +
         '<button class="btn primary wide" type="button" data-act="save-rule">Save rule</button>';
@@ -770,14 +803,26 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
 
   /* ---------- actions ---------- */
   var actions = {
-    freq: function (el) { pressInGroup(el); },
+    freq: function (el) {
+      pressInGroup(el);
+      var row = el.closest('.rule-card').querySelector('[data-times-row]');
+      if (row) row.hidden = el.getAttribute('data-freq') !== 'weekly';
+    },
+    times: function (el) {
+      var card = el.closest('.rule-card'), out = card.querySelector('[data-times]');
+      var n = clampTimes(+out.getAttribute('data-times') + (+el.getAttribute('data-d')));
+      out.setAttribute('data-times', n); out.textContent = n;
+      var bs = card.querySelectorAll('[data-act="times"]');
+      bs[0].disabled = n <= 1; bs[1].disabled = n >= MAX_TIMES;
+      if (el.disabled) (n <= 1 ? bs[1] : bs[0]).focus();
+    },
     'save-setup': function () {
       var r = readRuleForm(view);
       $('setupErr').hidden = r.ok;
       if (!r.ok) { r.firstBad.focus(); return; }
       state = {
         version: VERSION, createdAt: iso(today()),
-        commitments: AREAS.map(function (a) { return { id: 'c-' + a.area, area: a.area, text: r.values[a.area].text, freq: r.values[a.area].freq }; }),
+        commitments: AREAS.map(function (a) { return { id: 'c-' + a.area, area: a.area, text: r.values[a.area].text, freq: r.values[a.area].freq, times: r.values[a.area].times }; }),
         weeks: {}, reviews: []
       };
       saveState();
@@ -820,7 +865,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
         week: key, kept: p.getAttribute('data-kept'),
         obstacle: $('rv-ob').value.trim(), adjustment: $('rv-adj').value.replace(/\s+/g, ' ').trim(),
         savedAt: new Date().toISOString(),
-        snapshot: sc.rows.map(function (r) { return { id: r.id, area: r.area, text: r.text, freq: r.freq, hits: r.hits, target: r.target }; })
+        snapshot: sc.rows.map(function (r) { return { id: r.id, area: r.area, text: r.text, freq: r.freq, times: r.times, hits: r.hits, target: r.target }; })
       };
       state.reviews = state.reviews.filter(function (r) { return r.week !== key; });
       state.reviews.push(rec);
@@ -850,7 +895,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     'save-rule': function () {
       var body = $('modalBody'), r = readRuleForm(body);
       if (!r.ok) { r.firstBad.focus(); return; }
-      state.commitments.forEach(function (c) { c.text = r.values[c.area].text; c.freq = r.values[c.area].freq; });
+      state.commitments.forEach(function (c) { c.text = r.values[c.area].text; c.freq = r.values[c.area].freq; c.times = r.values[c.area].times; });
       saveState();
       closeModal();
       render();
