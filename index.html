@@ -35,6 +35,7 @@ p{margin:0 0 10px}
 .small{font-size:13px}
 .center{text-align:center}
 .mt{margin-top:22px}
+.mt-s{margin-top:8px}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -46,6 +47,15 @@ h1{font-family:var(--serif);font-weight:normal;font-size:18px;margin:0;line-heig
 .icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0;color:var(--text)}
 .icon-btn:disabled{opacity:.3;cursor:default}
 .icon-btn svg{width:20px;height:20px}
+.gear-btn{position:relative}
+.sync-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--ok);border:2px solid var(--bar)}
+.sync-dot[hidden]{display:none}
+.sync-dot.busy{background:var(--gold)}
+.sync-dot.bad{background:#ff7a59}
+.field{display:block;margin:10px 0 0}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;min-height:46px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.sync-status{margin:10px 0}
 .back{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:11px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap}
 
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-bottom:1px solid var(--line)}
@@ -179,7 +189,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     <div class="brand-text"><h1>Rule of Life Builder</h1><span class="sub">AppADay</span></div>
   </div>
   <div class="top-actions">
-    <button class="icon-btn" type="button" data-act="gear" aria-label="Settings">
+    <button class="icon-btn gear-btn" type="button" data-act="gear" aria-label="Settings"><span class="sync-dot" id="syncDot" hidden></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
     <a class="back" href="https://augustineiacopelli.github.io/appaday/">All apps</a>
@@ -192,7 +202,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
 </nav>
 <main id="view" aria-live="polite"></main>
 <footer>
-  <div>AppADay 163, Rule of Life Builder. Your rule stays on this device.</div>
+  <div>AppADay 163, Rule of Life Builder. <span id="footNote">Your rule stays on this device.</span></div>
   <a href="https://augustineiacopelli.github.io/appaday/">Back to the AppADay portfolio</a>
 </footer>
 
@@ -356,7 +366,23 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       return { id: c.id, area: a.area, text: String(c.text).slice(0, 120), freq: ff.freq, times: ff.times };
     });
     var created = (typeof o.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.createdAt)) ? o.createdAt.slice(0, 10) : iso(today());
-    return { version: VERSION, createdAt: created, commitments: commitments, weeks: weeks, reviews: sortReviews(reviews) };
+    /* Sync stamps. bornAt names this rule's lifetime (a reset or a
+       restore starts a new one); ruleAt and marksAt say when the rule
+       text and each single day box last changed. Saves from before sync
+       have none: bornAt falls back to the creation date so two copies of
+       the same old rule still recognize each other. */
+    var bornAt = (typeof o.bornAt === 'string' && !isNaN(Date.parse(o.bornAt))) ? o.bornAt : created + 'T00:00:00.000Z';
+    var marksAt = {};
+    Object.keys(weeks).forEach(function (k) {
+      var src = (o.marksAt && o.marksAt[k]) || {}, dst = {};
+      Object.keys(weeks[k]).forEach(function (id) {
+        var t = Array.isArray(src[id]) ? src[id] : [], row = [];
+        for (var i = 0; i < 7; i++) row.push(Math.max(0, +t[i] || 0));
+        dst[id] = row;
+      });
+      marksAt[k] = dst;
+    });
+    return { version: VERSION, createdAt: created, bornAt: bornAt, ruleAt: Math.max(0, +o.ruleAt || 0), commitments: commitments, weeks: weeks, marksAt: marksAt, reviews: sortReviews(reviews) };
   }
   function loadState() {
     var raw = null;
@@ -367,11 +393,197 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       return isValid(o) ? normalize(o) : null;
     } catch (e) { return null; }
   }
-  function saveState() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-    catch (e) { storageOk = false; toast('This browser did not save. Download a backup from settings.'); return false; }
+  function saveState(fromSync) {
+    var ok = true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { storageOk = false; ok = false; toast('This browser did not save. Download a backup from settings.'); }
+    if (!fromSync) Sync.schedule();
+    return ok;
+  }
+  function stampDay(key, id, i) {
+    var m = state.marksAt[key] || (state.marksAt[key] = {});
+    var row = m[id] || (m[id] = [0, 0, 0, 0, 0, 0, 0]);
+    row[i] = Date.now();
   }
   function clearState() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } }
+
+  /* ---------- sync across devices ----------
+     The app never talks to Google directly. It talks to a backend through
+     a two-call contract (pull, push) so the Apps Script Web App used today
+     can be swapped for a home server later by changing only the URL:
+
+       GET  URL?app=163&pass=P            -> { rev, updatedAt, data } or { error }
+       POST URL  {app, pass, baseRev, data} -> { ok:true, rev } or
+                                               { error:'conflict', rev } when
+                                               someone else wrote first.
+
+     data is { state, erasedAt }. Each cycle pulls, merges, saves locally,
+     then pushes with the rev it pulled; on a conflict it pulls and merges
+     once more. Failures never block the app: local storage stays the copy
+     of record and the gear shows a red dot until the next good sync. */
+  var SYNC_KEY = 'appaday-163-sync';
+  var Sync = (function () {
+    var cfg = { url: '', pass: '', lastSync: 0, erasedAt: 0, linked: false, lastError: '' };
+    var timer = null, busy = false, again = false;
+
+    function load() {
+      try { var o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (o && typeof o === 'object') { for (var k in cfg) { if (o[k] !== undefined) cfg[k] = o[k]; } } } catch (e) { /* start unconfigured */ }
+    }
+    function store() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch (e) { /* settings stay in memory */ } }
+    function on() { return !!cfg.url; }
+
+    /* Backend adapter. Anything with pull() and push(data, baseRev) that
+       returns promises in the shapes above can replace this one. */
+    function httpBackend(url, pass) {
+      function call(p) { return p.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+      return {
+        pull: function () {
+          var u = url + (url.indexOf('?') > -1 ? '&' : '?') + 'app=163&pass=' + encodeURIComponent(pass) + '&_=' + Date.now();
+          return call(fetch(u, { method: 'GET', cache: 'no-store' }));
+        },
+        push: function (data, baseRev) {
+          /* text/plain keeps this a simple request, so Apps Script needs no CORS preflight. */
+          return call(fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ app: '163', pass: pass, baseRev: baseRev, data: data }) }));
+        }
+      };
+    }
+
+    /* Two copies of the same rule (same bornAt): newest edit wins per
+       piece, down to each day box. Boxes with no stamp on either side
+       (older saves) are OR-ed so no check is lost in the first sync. */
+    function mergeSame(a, b) {
+      var out = { version: VERSION, createdAt: a.createdAt < b.createdAt ? a.createdAt : b.createdAt, bornAt: a.bornAt,
+        ruleAt: Math.max(a.ruleAt, b.ruleAt), commitments: (b.ruleAt > a.ruleAt ? b : a).commitments, weeks: {}, marksAt: {}, reviews: [] };
+      var keys = {};
+      Object.keys(a.weeks).concat(Object.keys(b.weeks)).forEach(function (k) { keys[k] = 1; });
+      Object.keys(keys).forEach(function (k) {
+        var wa = a.weeks[k] || {}, wb = b.weeks[k] || {}, ma = a.marksAt[k] || {}, mb = b.marksAt[k] || {};
+        var ids = {}, w = {}, m = {};
+        Object.keys(wa).concat(Object.keys(wb)).forEach(function (id) { ids[id] = 1; });
+        Object.keys(ids).forEach(function (id) {
+          var ra = wa[id] || blankWeek(), rb = wb[id] || blankWeek();
+          var ta = ma[id] || [0, 0, 0, 0, 0, 0, 0], tb = mb[id] || [0, 0, 0, 0, 0, 0, 0];
+          if (!wa[id]) ta = tb.map(function () { return -1; });
+          if (!wb[id]) tb = ta.map(function () { return -1; });
+          var row = [], t = [];
+          for (var i = 0; i < 7; i++) {
+            if (ta[i] === tb[i]) { row.push(!!(ra[i] || rb[i])); t.push(Math.max(0, ta[i])); }
+            else if (tb[i] > ta[i]) { row.push(!!rb[i]); t.push(tb[i]); }
+            else { row.push(!!ra[i]); t.push(ta[i]); }
+          }
+          w[id] = row; m[id] = t;
+        });
+        out.weeks[k] = w; out.marksAt[k] = m;
+      });
+      var byWeek = {};
+      a.reviews.concat(b.reviews).forEach(function (r) {
+        var cur = byWeek[r.week];
+        if (!cur || r.savedAt > cur.savedAt) byWeek[r.week] = r;
+      });
+      out.reviews = sortReviews(Object.keys(byWeek).map(function (k) { return byWeek[k]; }));
+      return out;
+    }
+    function alive(s, erasedAt) { return !!s && Date.parse(s.bornAt) > erasedAt; }
+    /* Returns { state } or { choose: remoteState } when this device has
+       never synced and both sides hold different rules. */
+    function reconcile(local, remoteData, firstTime) {
+      var rd = remoteData || {};
+      var erasedAt = Math.max(+cfg.erasedAt || 0, +rd.erasedAt || 0);
+      var r = (rd.state && isValid(rd.state)) ? normalize(rd.state) : null;
+      var L = alive(local, erasedAt) ? local : null, R = alive(r, erasedAt) ? r : null;
+      cfg.erasedAt = erasedAt;
+      if (!L || !R) return { state: L || R };
+      if (L.bornAt === R.bornAt) return { state: mergeSame(L, R) };
+      if (firstTime) return { choose: R };
+      return { state: Date.parse(R.bornAt) > Date.parse(L.bornAt) ? R : L };
+    }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    function dot() {
+      var d = $('syncDot'); if (!d) return;
+      d.hidden = !on();
+      d.className = 'sync-dot' + (busy ? ' busy' : (cfg.lastError ? ' bad' : ''));
+      var fn = $('footNote');
+      if (fn) fn.textContent = on() ? 'Your rule syncs to your own Google Drive.' : 'Your rule stays on this device.';
+    }
+    function applyRemote(next) {
+      if (same(next, state)) return;
+      state = next;
+      saveState(true);
+      var ae = document.activeElement;
+      if (!$('sheet').hidden || !$('modal').hidden || (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT'))) { pendingRender = true; return; }
+      if (state && ui.tab === 'week') captureDraft();
+      if (!state) { ui.tab = 'week'; ui.viewKey = weekKey(today()); }
+      render();
+    }
+    function cycle(backend, tries) {
+      return backend.pull().then(function (res) {
+        if (!res || res.error) throw new Error((res && res.error) || 'no reply');
+        var firstTime = !cfg.linked;
+        var out = reconcile(state, res.data, firstTime);
+        if (out.choose) return { choose: out.choose, rev: res.rev };
+        applyRemote(out.state);
+        return backend.push({ state: state, erasedAt: cfg.erasedAt }, res.rev || 0).then(function (pr) {
+          if (pr && pr.error === 'conflict' && tries > 0) return cycle(backend, tries - 1);
+          if (!pr || pr.error) throw new Error((pr && pr.error) || 'no reply');
+          cfg.linked = true; cfg.lastSync = Date.now(); cfg.lastError = ''; store();
+          return { ok: true };
+        });
+      });
+    }
+    function run(manual) {
+      if (!on()) return Promise.resolve({ off: true });
+      if (busy) { again = true; return Promise.resolve({ busy: true }); }
+      busy = true; dot();
+      return cycle(httpBackend(cfg.url, cfg.pass), 2).then(function (r) {
+        if (r && r.choose) askChoice(r.choose);
+        return r;
+      }, function (err) {
+        cfg.lastError = String(err && err.message || err); store();
+        if (manual) toast(cfg.lastError === 'unauthorized' ? 'Sync refused the passphrase.' : 'Sync failed. Your rule is safe on this device.');
+        return { error: cfg.lastError };
+      }).then(function (r) {
+        busy = false; dot();
+        if (again) { again = false; schedule(); }
+        return r;
+      });
+    }
+    function askChoice(remote) {
+      openSheet({
+        title: 'Two different rules',
+        body: 'This device and your Drive each hold a different rule. Keep the one in Drive (written ' + longDate(parseISO(remote.createdAt)) +
+          ', ' + remote.reviews.length + ' reviews), or tap Cancel to keep this device\'s rule and send it to Drive instead.',
+        ok: 'Keep the Drive rule', danger: true,
+        onOk: function () { cfg.linked = true; store(); applyRemote(remote); render(); run(true); },
+        onCancel: function () { cfg.linked = true; store(); if (state) state.bornAt = new Date().toISOString(); saveState(true); run(true); }
+      });
+    }
+    function schedule() {
+      if (!on()) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { run(false); }, 1500);
+    }
+    return {
+      init: function () { load(); dot(); if (on()) run(false); },
+      on: on, run: run, schedule: schedule, dot: dot,
+      cfg: function () { return cfg; },
+      configure: function (url, pass) { cfg.url = url; cfg.pass = pass; cfg.linked = false; cfg.lastError = ''; cfg.lastSync = 0; store(); dot(); },
+      disable: function () { cfg.url = ''; cfg.pass = ''; cfg.linked = false; cfg.lastError = ''; store(); dot(); },
+      markErased: function () { cfg.erasedAt = Date.now(); store(); },
+      test: function (url, pass) { return httpBackend(url, pass).pull(); }
+    };
+  })();
+  var pendingRender = false;
+  function okUrl(u) { return /^https:\/\/\S+$/.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u); }
+  function sinceLabel(t) {
+    if (!t) return 'never';
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    return h < 48 ? h + ' hr ago' : Math.round(h / 24) + ' days ago';
+  }
 
   /* ---------- scoring ---------- */
   function getMarks(key, id) {
@@ -742,9 +954,10 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       openSheet({
         title: 'Restore this backup?',
         body: 'It holds a rule written ' + longDate(parseISO(clean.createdAt)) + ' and ' + clean.reviews.length + ' review' + (clean.reviews.length === 1 ? '' : 's') + '.' +
-          (state ? ' Everything now on this device will be replaced.' : ''),
+          (state ? ' Everything now on this device will be replaced.' : '') + (Sync.on() ? ' The copy in Drive and on your other devices will be replaced too.' : ''),
         ok: 'Restore', danger: !!state,
         onOk: function () {
+          if (Sync.on()) clean.bornAt = new Date().toISOString();
           state = clean; saveState();
           closeModal();
           ui.tab = 'week'; ui.viewKey = weekKey(today()); ui.draft = null;
@@ -766,10 +979,18 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
         ruleFormHTML('m', vals) +
         '<button class="btn primary wide" type="button" data-act="save-rule">Save rule</button>';
     }
-    html += '<h2 class="mt">Backup</h2><p class="muted small">Your rule lives only in this browser. A backup file keeps it safe or moves it to another device.</p>' +
+    var sc = Sync.cfg();
+    html += '<h2 class="mt">Sync across devices</h2>' +
+      '<p class="muted small">Point every device at the same Apps Script Web App URL and passphrase. Your rule is stored as one file in your own Google Drive. Setup steps are in the README.</p>' +
+      '<label class="field"><span>Web App URL</span><input id="syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(sc.url) + '"></label>' +
+      '<label class="field"><span>Passphrase</span><input id="syncPass" type="password" autocomplete="off" value="' + esc(sc.pass) + '"></label>' +
+      '<p class="sync-status small ' + (sc.lastError ? 'err' : 'muted') + '" id="syncStatus">' + esc(Sync.on() ? (sc.lastError ? 'Last sync failed: ' + sc.lastError + '.' : 'Sync is on. Last synced ' + sinceLabel(sc.lastSync) + '.') : 'Sync is off. This device keeps its own copy.') + '</p>' +
+      '<div class="btn-row"><button class="btn ghost" type="button" data-act="sync-test">Test</button><button class="btn primary" type="button" data-act="sync-save">Save and sync</button></div>' +
+      (Sync.on() ? '<div class="btn-row mt-s"><button class="btn ghost" type="button" data-act="sync-now">Sync now</button><button class="btn ghost" type="button" data-act="sync-off">Turn sync off</button></div>' : '');
+    html += '<h2 class="mt">Backup</h2><p class="muted small">' + (Sync.on() ? 'A backup file is a second copy you control, apart from Drive.' : 'Your rule lives only in this browser. A backup file keeps it safe or moves it to another device.') + '</p>' +
       '<div class="btn-row">' + (state ? '<button class="btn ghost" type="button" data-act="backup">Download backup</button>' : '') +
       '<button class="btn ghost" type="button" data-act="restore">Restore from file</button></div>';
-    if (state) html += '<h2 class="mt">Start over</h2><p class="muted small">Erase the rule, every check, and every review on this device.</p><button class="btn danger" type="button" data-act="reset">Erase everything</button>';
+    if (state) html += '<h2 class="mt">Start over</h2><p class="muted small">Erase the rule, every check, and every review on this device' + (Sync.on() ? ' and on every synced device' : '') + '.</p><button class="btn danger" type="button" data-act="reset">Erase everything</button>';
     if (!storageOk) html += '<p class="err">This browser is not keeping data. Use Download backup before you close it.</p>';
     $('modalBody').innerHTML = html;
     $('modal').hidden = false;
@@ -782,10 +1003,18 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     $('modalBody').innerHTML = '';
     document.body.classList.toggle('locked', false);
     if (ui.modalFocus && document.body.contains(ui.modalFocus)) ui.modalFocus.focus();
+    flushRender();
+  }
+  function flushRender() {
+    if (!pendingRender || !$('modal').hidden || !$('sheet').hidden) return;
+    if (state && ui.tab === 'week') captureDraft();
+    pendingRender = false;
+    render();
   }
   function openSheet(o) {
     ui.sheetFocus = document.activeElement;
     ui.sheetAction = o.onOk || null;
+    ui.sheetCancel = o.onCancel || null;
     $('sheetTitle').textContent = o.title;
     $('sheetBody').textContent = o.body;
     $('sheetOk').textContent = o.ok || 'Confirm';
@@ -799,6 +1028,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     ui.sheetAction = null;
     if ($('modal').hidden) document.body.classList.toggle('locked', false);
     if (ui.sheetFocus && document.body.contains(ui.sheetFocus)) ui.sheetFocus.focus();
+    flushRender();
   }
 
   /* ---------- actions ---------- */
@@ -821,9 +1051,9 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       $('setupErr').hidden = r.ok;
       if (!r.ok) { r.firstBad.focus(); return; }
       state = {
-        version: VERSION, createdAt: iso(today()),
+        version: VERSION, createdAt: iso(today()), bornAt: new Date().toISOString(), ruleAt: Date.now(),
         commitments: AREAS.map(function (a) { return { id: 'c-' + a.area, area: a.area, text: r.values[a.area].text, freq: r.values[a.area].freq, times: r.values[a.area].times }; }),
-        weeks: {}, reviews: []
+        weeks: {}, marksAt: {}, reviews: []
       };
       saveState();
       ui.tab = 'week'; ui.viewKey = weekKey(today());
@@ -846,6 +1076,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       var w = state.weeks[key] || (state.weeks[key] = {});
       var a = w[id] || (w[id] = blankWeek());
       a[i] = !a[i];
+      stampDay(key, id, i);
       saveState();
       renderWeek();
       refocus('[data-act="day"][data-id="' + id + '"][data-i="' + i + '"]');
@@ -896,6 +1127,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
       var body = $('modalBody'), r = readRuleForm(body);
       if (!r.ok) { r.firstBad.focus(); return; }
       state.commitments.forEach(function (c) { c.text = r.values[c.area].text; c.freq = r.values[c.area].freq; c.times = r.values[c.area].times; });
+      state.ruleAt = Date.now();
       saveState();
       closeModal();
       render();
@@ -906,17 +1138,47 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     reset: function () {
       openSheet({
         title: 'Erase everything?',
-        body: 'This deletes your rule, every check, and every review on this device. Download a backup first if you may want them again.',
+        body: 'This deletes your rule, every check, and every review on this device' + (Sync.on() ? ', in Drive, and on every synced device' : '') + '. Download a backup first if you may want them again.',
         ok: 'Erase everything', danger: true,
         onOk: function () {
           clearState(); state = null; ui.draft = null; ui.tab = 'week'; ui.viewKey = null;
+          if (Sync.on()) { Sync.markErased(); Sync.schedule(); }
           closeModal(); render(); window.scrollTo(0, 0);
           toast('Erased. Write a new rule whenever you are ready.');
         }
       });
     },
-    'sheet-cancel': function () { closeSheet(); },
-    'sheet-ok': function () { var fn = ui.sheetAction; closeSheet(); if (fn) fn(); }
+    'sheet-cancel': function () { var fn = ui.sheetCancel; ui.sheetCancel = null; closeSheet(); if (fn) fn(); },
+    'sheet-ok': function () { var fn = ui.sheetAction; ui.sheetCancel = null; closeSheet(); if (fn) fn(); },
+    'sync-test': function () {
+      var url = $('syncUrl').value.trim(), pass = $('syncPass').value, st = $('syncStatus');
+      if (!okUrl(url)) { st.className = 'sync-status small err'; st.textContent = 'Enter the https Web App URL.'; return; }
+      st.className = 'sync-status small muted'; st.textContent = 'Testing...';
+      Sync.test(url, pass).then(function (r) {
+        if (r && r.error) throw new Error(r.error);
+        var s = r && r.data && r.data.state;
+        st.className = 'sync-status small muted';
+        st.textContent = 'Connected. ' + (s ? 'Drive holds a rule with ' + (s.reviews || []).length + ' reviews.' : 'Drive is empty, so this device will fill it.');
+      }).catch(function (e) {
+        st.className = 'sync-status small err';
+        st.textContent = String(e.message) === 'unauthorized' ? 'The passphrase does not match the script.' : 'Could not reach the script. Check the URL and that it is deployed for Anyone.';
+      });
+    },
+    'sync-save': function () {
+      var url = $('syncUrl').value.trim(), pass = $('syncPass').value;
+      if (!url) { actions['sync-off'](); return; }
+      if (!okUrl(url)) { var st = $('syncStatus'); st.className = 'sync-status small err'; st.textContent = 'Enter the https Web App URL.'; return; }
+      if (!pass) { var st2 = $('syncStatus'); st2.className = 'sync-status small err'; st2.textContent = 'Enter the passphrase you set in the script.'; return; }
+      Sync.configure(url, pass);
+      closeModal();
+      toast('Sync saved. Syncing now.');
+      Sync.run(true).then(function (r) { if (r && r.ok) toast('Synced with Drive.'); });
+    },
+    'sync-now': function () {
+      closeModal();
+      Sync.run(true).then(function (r) { if (r && r.ok) toast('Synced with Drive.'); });
+    },
+    'sync-off': function () { Sync.disable(); closeModal(); toast('Sync is off. This device keeps its own copy.'); }
   };
 
   document.addEventListener('click', function (e) {
@@ -950,7 +1212,15 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
     }
   });
   $('restoreFile').addEventListener('change', function (e) { restoreJSON(e.target.files && e.target.files[0]); });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      var ae = document.activeElement;
+      if (pendingRender && !(ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT'))) flushRender();
+    }, 0);
+  });
+  window.addEventListener('online', function () { Sync.schedule(); });
   document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') Sync.schedule();
     if (document.visibilityState !== 'visible' || !state) return;
     if (iso(today()) === ui.dayStamp) return;
     if (!$('modal').hidden || !$('sheet').hidden) return;
@@ -961,6 +1231,7 @@ footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44p
   state = loadState();
   ui.viewKey = weekKey(today());
   render();
+  Sync.init();
 })();
 </script>
 </body>
