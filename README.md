@@ -35,7 +35,7 @@ Sync keeps a phone, a laptop, and any other browser on the same rule, checks, an
 2. Delete everything in `Code.gs` and paste in all of `AppsScript-Code.gs` from this repo.
 3. Open **Project Settings** (gear on the left), scroll to **Script Properties**, and add a property named `SYNC_PASSPHRASE` whose value is a long passphrase of your own (12 characters or more, not reused anywhere). Save. (Putting it in the constant at the top of the code also works, but the property keeps it out of the code.)
 4. In the function dropdown pick **setup** and click **Run**. Approve the Drive permission (choose your account, then Advanced, then Go to AppADay Sync, since it is your own unverified script). The log should say Ready and name the folder.
-5. Click **Deploy**, then **New deployment**. Gear icon, choose **Web app**. Execute as **Me**, Who has access **Anyone**. Click **Deploy** and copy the Web app URL (it ends in `/exec`).
+5. Click **Deploy**, then **New deployment**. Gear icon, choose **Web app**. Execute as **Me**, Who has access **Anyone**. Click **Deploy** and copy the Web app URL (it ends in `/exec`). To check it, open that URL with `?app=163&pass=YOURPASSPHRASE` on the end; it should show `{"app":"163","rev":0,...,"data":null}`. An `unauthorized` reply means the passphrase did not match. If yours contains `+`, `&`, `#`, `%`, `?` or a space, the address bar mangles it in this hand-typed test (the app itself encodes it correctly), so letters and numbers are simplest.
 6. In Rule of Life Builder tap the gear, scroll to **Sync across devices**, paste the URL and passphrase, tap **Test** (it should say Connected), then **Save and sync**.
 7. Repeat step 6 on every other device with the same URL and passphrase.
 
